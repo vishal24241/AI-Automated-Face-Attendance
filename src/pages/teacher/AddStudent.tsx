@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import Popup from "../../components/Popup/Popup.tsx";
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import api from "../../utils/api.ts";
 import { showNotification } from "../../utils/notification/notification.ts";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface Student {
   id: string;
@@ -25,6 +27,7 @@ interface Student {
 }
 
 const AddStudent = () => {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
@@ -34,6 +37,8 @@ const AddStudent = () => {
     username: "",
     password: "",
     photo: null as File | null,
+    referencePhotos: [] as File[],
+    faceRecognitionConsent: false,
   });
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -42,7 +47,11 @@ const AddStudent = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, files } = e.target;
-    if (name === "photo" && files && files[0]) {
+    if (name === "faceRecognitionConsent") {
+      setFormData((prev) => ({ ...prev, faceRecognitionConsent: (e.target as HTMLInputElement).checked }));
+    } else if (name === "referencePhotos") {
+      setFormData((prev) => ({ ...prev, referencePhotos: Array.from(files || []).slice(0, 5) }));
+    } else if (name === "photo" && files && files[0]) {
       setFormData((prev) => ({ ...prev, photo: files[0] }));
       setPreview(URL.createObjectURL(files[0]));
     } else {
@@ -54,10 +63,11 @@ const AddStudent = () => {
     e.preventDefault();
     const formDataToSend = new FormData();
     Object.entries(formData).forEach(([key, value]) => {
-      if (value !== null) {
-        formDataToSend.append(key, value);
+      if (key !== "referencePhotos" && value !== null) {
+        formDataToSend.append(key, value instanceof File ? value : String(value));
       }
     });
+    formData.referencePhotos.forEach((file) => formDataToSend.append("referencePhotos", file));
 
     try {
       const response = await api.post("/teacher/add-student", formDataToSend, {
@@ -70,12 +80,17 @@ const AddStudent = () => {
         setExistingStudent(response.data.student);
         setShowPopup(true);
       } else {
+        await queryClient.invalidateQueries({ queryKey: ["students"] });
         showNotification("Student added successfully", "success");
         navigate("/teacher/dashboard");
       }
     } catch (err) {
       console.error("Failed to add student", err);
-      setError("Failed to add student");
+      setError(
+        axios.isAxiosError(err)
+          ? err.response?.data?.message || "Failed to add student"
+          : "Failed to add student"
+      );
     }
   };
 
@@ -96,6 +111,7 @@ const AddStudent = () => {
       if (formData.photo) {
         formDataToSend.append("photo", formData.photo);
       }
+      formData.referencePhotos.forEach((file) => formDataToSend.append("referencePhotos", file));
 
       await api.post("/teacher/add-student", formDataToSend, {
         headers: {
@@ -103,12 +119,17 @@ const AddStudent = () => {
         },
       });
 
+      await queryClient.invalidateQueries({ queryKey: ["students"] });
       alert("Student added to your list successfully!");
       setShowPopup(false);
       navigate("/teacher/dashboard");
     } catch (err) {
       console.error("Failed to add existing student", err);
-      setError("Failed to add existing student");
+      setError(
+        axios.isAxiosError(err)
+          ? err.response?.data?.message || "Failed to add existing student"
+          : "Failed to add existing student"
+      );
     }
   };
 
@@ -246,7 +267,7 @@ const AddStudent = () => {
                     name="password"
                     required
                     className="pl-10 block w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                    placeholder="••••••••"
+                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                     onChange={handleChange}
                   />
                 </div>
@@ -288,6 +309,15 @@ const AddStudent = () => {
                 </div>
               </div>
             </div>
+            <label className="block space-y-2 text-sm font-medium text-gray-700">Additional consented reference photos (up to 5)
+              <input type="file" name="referencePhotos" accept="image/jpeg,image/png" multiple onChange={handleChange} className="block w-full rounded border p-2" />
+              <span className="block text-xs font-normal text-gray-500">Optional. Use clear photos with one face, captured under normal varied conditions. Each is checked before matching.</span>
+            </label>
+
+            <label className="flex items-start gap-3 rounded-lg bg-indigo-50 p-4 text-sm text-gray-700">
+              <input type="checkbox" name="faceRecognitionConsent" checked={formData.faceRecognitionConsent} onChange={handleChange} className="mt-1" />
+              <span>I confirm the student (or their parent/guardian, where applicable) has given informed consent for the registration photo and any additional reference photos to be used for face matching in class photo attendance. Consent can be withdrawn in Edit Student.</span>
+            </label>
 
             {error && (
               <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded">
@@ -342,3 +372,4 @@ const AddStudent = () => {
 };
 
 export default AddStudent;
+

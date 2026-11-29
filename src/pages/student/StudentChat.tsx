@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import TeacherCard from "../../components/chat/TeacherChatCard";
 import ChatSection from "../../components/chat/ChatSection";
@@ -20,6 +20,8 @@ const StudentChat = () => {
       }
     };
     fetchTeachers();
+    const refresh = window.setInterval(fetchTeachers, 15000);
+    return () => window.clearInterval(refresh);
   }, []);
 
   const handleTeacherClick = (teacher: Teacher) => {
@@ -28,8 +30,9 @@ const StudentChat = () => {
 
   useEffect(() => {
     if (selectedTeacher) {
-      // Mark messages as read when a teacher is selected
-      api.post(`/chat/mark-read/${selectedTeacher.id}`);
+      api.post(`/chat/mark-read/${selectedTeacher.id}`).then(() => {
+        setTeachers((current) => current.map((teacher) => teacher.id === selectedTeacher.id ? { ...teacher, newMessagesCount: 0 } : teacher));
+      }).catch(() => undefined);
     }
   }, [selectedTeacher]);
 
@@ -79,3 +82,4 @@ const StudentChat = () => {
 };
 
 export default StudentChat;
+

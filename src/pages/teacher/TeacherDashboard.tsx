@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserPlus, Camera, Download, MessageCircle, Users } from "lucide-react";
+import { UserPlus, Download, MessageCircle, Users, Images, FileSpreadsheet, School, ClipboardCheck } from "lucide-react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { DashboardCard } from "../../components/dashboard";
 import { reportService } from "../../services/report/reportService";
@@ -37,11 +37,17 @@ const TeacherDashboard = () => {
           />
 
           <DashboardCard
-            icon={Camera}
+            icon={ClipboardCheck}
             title="Mark Attendance"
-            description="Take attendance using face recognition"
+            description="Review and approve manual class attendance"
             to="/teacher/mark-attendance"
           />
+
+          <DashboardCard icon={Images} title="Class Photo Attendance" description="Review attendance from a group photograph" to="/teacher/class-photo-attendance" />
+
+          <DashboardCard icon={FileSpreadsheet} title="Attendance Reports" description="Daily, monthly, subject and class reports" to="/teacher/reports" />
+
+          <DashboardCard icon={School} title="Academic Management" description="Manage class groups, sections and subjects" to="/teacher/academic-management" />
 
           <DashboardCard
             icon={Download}

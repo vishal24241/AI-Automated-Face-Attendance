@@ -7,6 +7,9 @@ import MarkAttendance from "../pages/teacher/MarkAttendance";
 import TeacherChat from "../pages/teacher/TeacherChat";
 import AuthGuard from "../components/auth/AuthGuard";
 import EditStudent from "../pages/teacher/EditStudent";
+import ClassPhotoAttendance from "../pages/teacher/ClassPhotoAttendance";
+import AttendanceReports from "../pages/teacher/AttendanceReports";
+import AcademicManagement from "../pages/teacher/AcademicManagement";
 
 export const teacherRoutes = (
   <>
@@ -43,6 +46,9 @@ export const teacherRoutes = (
         </AuthGuard>
       }
     />
+    <Route path="/teacher/class-photo-attendance" element={<AuthGuard role="teacher"><ClassPhotoAttendance /></AuthGuard>} />
+    <Route path="/teacher/reports" element={<AuthGuard role="teacher"><AttendanceReports /></AuthGuard>} />
+    <Route path="/teacher/academic-management" element={<AuthGuard role="teacher"><AcademicManagement /></AuthGuard>} />
     <Route
       path="/teacher/chat"
       element={

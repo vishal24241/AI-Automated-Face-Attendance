@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Users } from "lucide-react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useStudents } from "../../hooks/useStudents";
@@ -8,11 +9,21 @@ import SearchBar from "../../components/students/SearchBar";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 const ViewStudents = () => {
-  const [selectedClass, setSelectedClass] = useState<string>("");
-  const [selectedSection, setSelectedSection] = useState<string>("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedClass, setSelectedClassState] = useState<string>(() => searchParams.get("class") || "");
+  const [selectedSection, setSelectedSectionState] = useState<string>(() => searchParams.get("section") || "");
   const [searchQuery, setSearchQuery] = useState("");
 
   const { students, classes, isLoading, error } = useStudents();
+  const setSelectedClass = (value: string) => {
+    setSelectedClassState(value);
+    setSelectedSectionState("");
+    setSearchParams(value ? { class: value } : {});
+  };
+  const setSelectedSection = (value: string) => {
+    setSelectedSectionState(value);
+    setSearchParams({ ...(selectedClass ? { class: selectedClass } : {}), ...(value ? { section: value } : {}) });
+  };
 
   if (isLoading) {
     return (
@@ -93,3 +104,4 @@ const ViewStudents = () => {
 };
 
 export default ViewStudents;
+

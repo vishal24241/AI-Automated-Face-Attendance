@@ -7,19 +7,60 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
+.env
+.env.*
+!.env.example
+
+node_modules/
 ai/.venv
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+ai/encodings.npz
+**/encodings.npz
+ai/*encod*.npz
+ai/*embedding*
+ai/*biometric*
+ai/tmp/
+ai/temp/
+ai/class-photo-calibration.json
+ai/face-validation-*.jsonl
+*.face-embeddings
 dist
 dist-ssr
 *.local
+uploads/*
+!uploads/.gitkeep
+server/reports/*
+!server/reports/.gitkeep
+
+# Student photos and private datasets
+student_photos/
+student_images/
+private_data/
+datasets/private/
+
+# Generated reports and attendance exports
+attendance_exports/
+private_reports/
 
 # Editor directories and files
+.vscode/
+!.vscode/
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.npz
+Thumbs.db
+
+# Temporary files
+*.tmp

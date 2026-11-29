@@ -6,5 +6,7 @@ export interface Student {
   registerNo: string;
   username: string;
   photo: string;
+  faceReferencePhotos?: string[];
   teacher: string;
+  faceRecognitionConsent?: boolean;
 }

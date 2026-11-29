@@ -4,16 +4,19 @@ import { Student } from "../../types/student";
 import api from "../../utils/api";
 import { toast } from "react-hot-toast";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
-import { getImageUrl } from "../../utils/imageUtils";
-import { Trash2, Save, X, ArrowLeft } from "lucide-react";
+import ProtectedStudentPhoto from "../../components/common/ProtectedStudentPhoto";
+import { Trash2, Save, X, ArrowLeft, UserRound } from "lucide-react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
+import { useQueryClient } from "@tanstack/react-query";
 
 const EditStudent = () => {
+  const queryClient = useQueryClient();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [student, setStudent] = useState<Student | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [referenceFiles, setReferenceFiles] = useState<File[]>([]);
   const [photoPreview, setPhotoPreview] = useState<string>("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -22,8 +25,8 @@ const EditStudent = () => {
       try {
         const response = await api.get(`/teacher/edit-student/${id}`);
         setStudent(response.data);
-        setPhotoPreview(getImageUrl(response.data.photo));
-      } catch (error) {
+        setPhotoPreview("");
+      } catch {
         toast.error("Failed to fetch student data");
       } finally {
         setIsLoading(false);
@@ -52,14 +55,17 @@ const EditStudent = () => {
       formData.append("section", student.section);
       formData.append("registerNo", student.registerNo);
       formData.append("username", student.username);
+      formData.append("faceRecognitionConsent", String(student.faceRecognitionConsent === true));
       if (photoFile) {
         formData.append("photo", photoFile);
       }
+      referenceFiles.forEach((file) => formData.append("referencePhotos", file));
 
-      await api.put(`/teacher/edit-student/${id}`, formData);
+      await api.put(`/teacher/edit-student/${id}`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+      await queryClient.invalidateQueries({ queryKey: ["students"] });
       toast.success("Student updated successfully");
       navigate("/teacher/students");
-    } catch (error) {
+    } catch {
       toast.error("Failed to update student");
     }
   };
@@ -67,9 +73,10 @@ const EditStudent = () => {
   const handleDelete = async () => {
     try {
       await api.delete(`/teacher/edit-student/${id}`);
+      await queryClient.invalidateQueries({ queryKey: ["students"] });
       toast.success("Student deleted successfully");
       navigate("/teacher/students");
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete student");
     }
   };
@@ -96,16 +103,17 @@ const EditStudent = () => {
               <div className="grid grid-cols-3 gap-8">
                 <div className="col-span-1">
                   <div className="space-y-4">
-                    <img
+                    {photoFile && photoPreview ? <img
                       src={photoPreview}
                       alt={student.name}
+                      onError={() => setPhotoPreview("")}
                       className="w-full h-64 rounded-lg object-cover shadow-md"
-                    />
+                    /> : student ? <ProtectedStudentPhoto studentId={student._id} role="teacher" alt={`${student.name} photo`} className="h-64 w-full rounded-lg object-cover shadow-md" /> : <div aria-label="No student photo uploaded" className="flex h-64 w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400"><UserRound size={64} /></div>}
                     <label className="block">
                       <span className="sr-only">Choose photo</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png"
                         onChange={handlePhotoChange}
                         className="block w-full text-sm text-gray-500
                           file:mr-4 file:py-3 file:px-4
@@ -115,6 +123,11 @@ const EditStudent = () => {
                           hover:file:bg-blue-100
                           cursor-pointer"
                       />
+                    </label>
+                    <label className="mt-3 flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" checked={student.faceRecognitionConsent === true} onChange={(e) => setStudent({ ...student, faceRecognitionConsent: e.target.checked })} /><span>Student/guardian consent for face recognition is recorded.</span></label>
+                    <label className="mt-3 block text-sm text-gray-700">Add consented reference photos (up to 5 per save)
+                      <input type="file" accept="image/jpeg,image/png" multiple onChange={(e) => setReferenceFiles(Array.from(e.target.files || []).slice(0, 5))} className="mt-1 block w-full rounded border p-2" />
+                      <span className="mt-1 block text-xs text-gray-500">Photos are added to the student’s reference set. Upload clear images with exactly one face.</span>
                     </label>
                   </div>
                 </div>
@@ -259,3 +272,4 @@ const EditStudent = () => {
 };
 
 export default EditStudent;
+

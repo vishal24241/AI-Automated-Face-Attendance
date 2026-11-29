@@ -2,7 +2,6 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Navigate,
 } from "react-router-dom";
 import { studentRoutes } from "./studentRoutes";
 import { teacherRoutes } from "./teacherRoutes";

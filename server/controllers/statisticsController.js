@@ -3,7 +3,10 @@ import Student from "../models/Student.js";
 export const getStudentStatistics = async (req, res) => {
   try {
     const { studentId } = req.params;
-    const student = await Student.findById(studentId);
+    const student = await Student.findOne({
+      _id: studentId,
+      teachers: req.user.id,
+    });
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }

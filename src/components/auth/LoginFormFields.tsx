@@ -24,7 +24,7 @@ export const LoginFormFields: React.FC<LoginFormFieldsProps> = ({
           id="username"
           name="username"
           type="text"
-          label="Username"
+          label={"Login ID / Username"}
           value={username}
           onChange={setUsername}
           icon={<User className="h-5 w-5 text-gray-400" />}

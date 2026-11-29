@@ -1,4 +1,4 @@
-import React, { FC } from "react";
+import React from "react";
 import { AttendanceRecord } from "../../types/attendance";
 
 interface AttendanceChartProps {

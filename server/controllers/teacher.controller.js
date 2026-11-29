@@ -2,12 +2,8 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import Teacher from "../models/Teacher.js";
 import Student from "../models/Student.js";
+import { normalizeFaceReferencePhotos } from "../utils/faceReferences.js";
 import { generateAttendanceReport } from "../services/excelService.js";
-import { io } from "../index.js";
-import {
-  runPythonScripts,
-  stopPythonScript,
-} from "../controllers/pythonScripts.js";
 
 export const login = async (req, res) => {
   try {
@@ -40,7 +36,13 @@ export const addStudent = async (req, res) => {
       username,
       password,
     } = req.body;
-    const photo = req.file?.path;
+    const photo = req.file ? `/uploads/${req.file.filename}` : null;
+    const referencePhotos = (req.referenceFiles || []).map((file) => `/uploads/${file.filename}`);
+    const hasConsent = req.body.faceRecognitionConsent === "true";
+
+    if (referencePhotos.length && !hasConsent) {
+      return res.status(400).json({ message: "Record face-recognition consent before adding reference photos" });
+    }
 
     if (!photo) {
       return res.status(400).json({ message: "Student photo is required" });
@@ -56,8 +58,18 @@ export const addStudent = async (req, res) => {
       }
 
       // Student already exists, add teacher reference if not already present
-      if (!student.teachers.includes(req.user.id)) {
+      const wasAssignedToTeacher = student.teachers.includes(req.user.id);
+      const consentChanged = req.body.faceRecognitionConsent === "true" && !student.faceRecognitionConsent;
+      if (!wasAssignedToTeacher) {
         student.teachers.push(req.user.id);
+        await student.save();
+      }
+      if (consentChanged) {
+        student.faceRecognitionConsent = true;
+        await student.save();
+      }
+      if (referencePhotos.length) {
+        student.faceReferencePhotos = [...normalizeFaceReferencePhotos(student.faceReferencePhotos), ...referencePhotos];
         await student.save();
       }
 
@@ -65,7 +77,6 @@ export const addStudent = async (req, res) => {
       await Teacher.findByIdAndUpdate(req.user.id, {
         $addToSet: { students: student._id },
       });
-
       return res.status(200).json({
         message: "Student already exists, added to your students list",
         student: {
@@ -93,7 +104,7 @@ export const addStudent = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create new student
-    student = new Student({
+    student = await Student.create({
       name,
       class: className,
       section,
@@ -101,16 +112,10 @@ export const addStudent = async (req, res) => {
       username,
       password: hashedPassword,
       photo,
+      faceRecognitionConsent: hasConsent,
+      faceReferencePhotos: referencePhotos,
       teachers: [req.user.id],
     });
-
-    await student.save();
-
-    // Add student to teacher's students array
-    await Teacher.findByIdAndUpdate(req.user.id, {
-      $push: { students: student._id },
-    });
-
     res.status(201).json({
       message: "Student added successfully",
       student: {
@@ -129,89 +134,16 @@ export const addStudent = async (req, res) => {
   }
 };
 
-let isCapturing = false;
-
-export const markAttendance = async (req, res) => {
-  try {
-    if (isCapturing) {
-      return res
-        .status(400)
-        .json({ message: "Attendance capture already running" });
-    }
-
-    const teacher = await Teacher.findById(req.user.id);
-    const sub = teacher.subject;
-
-    isCapturing = true;
-    io.emit("capture-status", { capturing: true });
-
-    // Start process in background
-    runPythonScripts(sub).catch((error) => {
-      console.error("Error in Python process:", error);
-      isCapturing = false;
-      io.emit("error", error.message);
-      io.emit("capture-status", { capturing: false });
-    });
-
-    res.json({ message: "Attendance capture started" });
-  } catch (error) {
-    isCapturing = false;
-    res.status(500).json({ message: "Failed to start attendance capture" });
-  }
-};
-
-export const stopAttendance = async (req, res) => {
-  try {
-    if (!isCapturing) {
-      return res.status(400).json({ message: "No capture process running" });
-    }
-    const teacher = await Teacher.findById(req.user.id);
-    const students = teacher.students;
-    const stopped = stopPythonScript(students, teacher.subject);
-    isCapturing = false;
-    io.emit("capture-status", { capturing: false });
-    res.json({
-      message: stopped ? "Capture stopped successfully" : "No process to stop",
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Failed to stop capture" });
-  }
-};
-
 export const downloadAttendanceReport = async (req, res) => {
   try {
     const teacherId = req.user.id;
     const { date } = req.query;
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00Z`).getTime()) || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) {
+      return res.status(400).json({ message: "A valid report date is required" });
+    }
     // Get all students for this teacher
-    const teacher = await Teacher.findById(teacherId).populate("students");
-
     // Get attendance records for these students
-    const attendanceRecords = await Student.aggregate([
-      {
-        $match: {
-          _id: { $in: teacher.students },
-        },
-      },
-      {
-        $unwind: "$attendance",
-      },
-      {
-        $match: {
-          "attendance.date": date,
-        },
-      },
-      {
-        $project: {
-          name: 1,
-          class: 1,
-          section: 1,
-          registerNo: 1,
-          "attendance.date": 1,
-          "attendance.subject": 1,
-          "attendance.present": 1,
-        },
-      },
-    ]);
+    const attendanceRecords = await Student.getAttendanceReport(teacherId, date);
 
     // Generate Excel file
     const filePath = await generateAttendanceReport(
@@ -220,6 +152,7 @@ export const downloadAttendanceReport = async (req, res) => {
     );
 
     // Send file
+    res.set({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
     res.download(filePath);
   } catch (error) {
     console.error("Error generating report:", error);
@@ -229,11 +162,17 @@ export const downloadAttendanceReport = async (req, res) => {
 
 export const getStudentById = async (req, res) => {
   try {
-    const student = await Student.findById(req.params.id);
+    const student = await Student.findOne({
+      _id: req.params.id,
+      teachers: req.user.id,
+    });
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }
-    res.json(student);
+    const safeStudent = { ...student };
+    delete safeStudent.password;
+    delete safeStudent.faceReferencePhotos;
+    res.json(safeStudent);
   } catch (error) {
     res.status(500).json({ message: "Error fetching student" });
   }
@@ -250,15 +189,25 @@ export const updateStudent = async (req, res) => {
       photo,
     } = req.body;
 
-    const student = await Student.findByIdAndUpdate(
-      req.params.id,
+    const filter = { _id: req.params.id, teachers: req.user.id };
+    const existingStudent = await Student.findOne(filter);
+    if (!existingStudent) return res.status(404).json({ message: "Student not found" });
+    const addedReferencePhotos = (req.referenceFiles || []).map((file) => `/uploads/${file.filename}`);
+    const hasConsent = req.body.faceRecognitionConsent === "true";
+    if (addedReferencePhotos.length && !hasConsent) {
+      return res.status(400).json({ message: "Record face-recognition consent before adding reference photos" });
+    }
+    const student = await Student.findOneAndUpdate(
+      filter,
       {
         name,
         class: className,
         section,
         registerNo,
         username,
-        photo: req.file ? req.file.filename : photo,
+        photo: req.file ? `/uploads/${req.file.filename}` : existingStudent.photo,
+        faceRecognitionConsent: hasConsent,
+        faceReferencePhotos: [...normalizeFaceReferencePhotos(existingStudent.faceReferencePhotos), ...addedReferencePhotos],
       },
       { new: true }
     );
@@ -267,7 +216,10 @@ export const updateStudent = async (req, res) => {
       return res.status(404).json({ message: "Student not found" });
     }
 
-    res.json(student);
+    const safeStudent = { ...student };
+    delete safeStudent.password;
+    delete safeStudent.faceReferencePhotos;
+    res.json(safeStudent);
   } catch (error) {
     res.status(500).json({ message: "Error updating student" });
   }
@@ -275,16 +227,13 @@ export const updateStudent = async (req, res) => {
 
 export const deleteStudent = async (req, res) => {
   try {
-    const student = await Student.findByIdAndDelete(req.params.id);
+    const student = await Student.findOneAndDelete({
+      _id: req.params.id,
+      teachers: req.user.id,
+    });
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }
-
-    // Remove student reference from teacher
-    await Teacher.updateMany(
-      { students: req.params.id },
-      { $pull: { students: req.params.id } }
-    );
 
     res.json({ message: "Student deleted successfully" });
   } catch (error) {

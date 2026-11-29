@@ -10,4 +10,11 @@ export interface AttendanceStats {
   totalPresent: number;
   totalClasses: number;
   overallPercentage: number;
+  history?: AttendanceHistoryRecord[];
+}
+
+export interface AttendanceHistoryRecord {
+  date: string;
+  subject: string;
+  present: boolean;
 }

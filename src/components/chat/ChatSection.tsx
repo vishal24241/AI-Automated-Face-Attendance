@@ -13,10 +13,7 @@ interface ChatSectionProps {
 const ChatSection: React.FC<ChatSectionProps> = ({ receiverId }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
-  const { messages, error, isConnecting, sendMessage } = useChat(
-    user?.id || "",
-    receiverId
-  );
+  const { messages, error, isConnecting, sendMessage } = useChat(receiverId);
 
   useEffect(() => {
     if (error) {

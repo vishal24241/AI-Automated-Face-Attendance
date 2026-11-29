@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Edit, BarChart2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Student } from "../../types/student";
-import { getImageUrl } from "../../utils/imageUtils";
+import ProtectedStudentPhoto from "../common/ProtectedStudentPhoto";
 import StudentStatisticsPopup from "../Popup/StudentStatisticsPopup";
 
 interface StudentCardProps {
@@ -17,8 +17,9 @@ const StudentCard: React.FC<StudentCardProps> = ({ student }) => {
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <div className="relative">
-            <img
-              src={getImageUrl(student.photo)}
+            <ProtectedStudentPhoto
+              studentId={student._id}
+              role="teacher"
               alt={student.name}
               className="h-12 w-12 rounded-full object-cover ring-2 ring-gray-100"
             />

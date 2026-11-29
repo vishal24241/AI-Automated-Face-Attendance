@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import StudentCard from "../../components/chat/StudentChatCard";
 import ChatSection from "../../components/chat/ChatSection";
 import api from "../../utils/api";
 import { Student } from "../../types/studentMsg";
+import ProtectedStudentPhoto from "../../components/common/ProtectedStudentPhoto";
 
 const TeacherChat = () => {
   const [students, setStudents] = useState<Student[]>([]);
@@ -19,6 +20,8 @@ const TeacherChat = () => {
       }
     };
     fetchStudents();
+    const refresh = window.setInterval(fetchStudents, 15000);
+    return () => window.clearInterval(refresh);
   }, []);
 
   const handleStudentClick = (student: Student) => {
@@ -27,8 +30,9 @@ const TeacherChat = () => {
 
   useEffect(() => {
     if (selectedStudent) {
-      // Mark messages as read when a student is selected
-      api.post(`/chat/mark-read/${selectedStudent.id}`);
+      api.post(`/chat/mark-read/${selectedStudent.id}`).then(() => {
+        setStudents((current) => current.map((student) => student.id === selectedStudent.id ? { ...student, newMessagesCount: 0 } : student));
+      }).catch(() => undefined);
     }
   }, [selectedStudent]);
 
@@ -57,8 +61,9 @@ const TeacherChat = () => {
           {selectedStudent ? (
             <>
               <div className="flex items-center p-4 border-b">
-                <img
-                  src={`/${selectedStudent.photo}`}
+                <ProtectedStudentPhoto
+                  studentId={selectedStudent.id}
+                  role="teacher"
                   alt={selectedStudent.name}
                   className="h-12 w-12 rounded-full object-cover"
                 />
@@ -82,3 +87,4 @@ const TeacherChat = () => {
 };
 
 export default TeacherChat;
+

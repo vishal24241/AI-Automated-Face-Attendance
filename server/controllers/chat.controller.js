@@ -1,10 +1,22 @@
-import { chatService } from "../services/chatService.js";
+import { chatService } from "../services/chatservice.js";
 import { handleAsync } from "../utils/asyncHandler.js";
+import Student from "../models/Student.js";
+
+const isConversationAllowed = async (userId, role, receiverId) => {
+  if (role === "student") {
+    return Boolean(await Student.exists({ _id: userId, teachers: receiverId }));
+  }
+  return Boolean(await Student.exists({ _id: receiverId, teachers: userId }));
+};
 
 export const chatController = {
   getMessages: handleAsync(async (req, res) => {
     const { receiverId } = req.params;
     const senderId = req.user.id;
+
+    if (!(await isConversationAllowed(senderId, req.user.role, receiverId))) {
+      return res.status(403).json({ message: "You cannot access this conversation" });
+    }
 
     const messages = await chatService.getMessages(senderId, receiverId);
     res.json(messages);
@@ -14,10 +26,17 @@ export const chatController = {
     const { receiverId, content } = req.body;
     const senderId = req.user.id;
 
+    if (typeof content !== "string" || !content.trim() || content.length > 4000) {
+      return res.status(400).json({ message: "Message must contain 1 to 4000 characters" });
+    }
+    if (!(await isConversationAllowed(senderId, req.user.role, receiverId))) {
+      return res.status(403).json({ message: "You cannot message this user" });
+    }
+
     const message = await chatService.createMessage({
       sender: senderId,
       receiver: receiverId,
-      content,
+      content: content.trim(),
       timestamp: new Date(),
       senderModel: req.user.role === "student" ? "Student" : "Teacher",
       receiverModel: req.user.role === "student" ? "Teacher" : "Student",
@@ -57,6 +76,10 @@ export const chatController = {
   markMessagesAsRead: handleAsync(async (req, res) => {
     const { receiverId } = req.params;
     const senderId = req.user.id;
+
+    if (!(await isConversationAllowed(senderId, req.user.role, receiverId))) {
+      return res.status(403).json({ message: "You cannot access this conversation" });
+    }
 
     await chatService.markMessagesAsRead(receiverId, senderId);
 

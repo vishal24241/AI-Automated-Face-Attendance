@@ -1,12 +1,10 @@
 import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
 import { LoginFormData } from "../types/auth";
 import { authService } from "../services/authService";
 import { storage } from "../utils/storage";
 
 export const useAuth = () => {
-  const navigate = useNavigate();
   const { isAuthenticated, userRole, user, token, setAuth, clearAuth } =
     useAuthStore();
 
@@ -37,14 +35,14 @@ export const useAuth = () => {
         throw error;
       }
     },
-    [navigate, setAuth]
+    [setAuth, clearAuth]
   );
 
   const logout = useCallback(() => {
     storage.removeToken();
     clearAuth();
-    navigate("/");
-  }, [navigate, clearAuth]);
+    window.location.replace("/");
+  }, [clearAuth]);
 
   const checkAuth = useCallback(async () => {
     const token = storage.getToken();
@@ -56,14 +54,23 @@ export const useAuth = () => {
 
     try {
       // Verify token validity with backend
-      await authService.verifyToken(token);
+      const verifiedUser = await authService.verifyToken(token);
+      if (!verifiedUser?.id || !verifiedUser?.role) {
+        throw new Error("Invalid token response");
+      }
+      setAuth({
+        isAuthenticated: true,
+        userRole: verifiedUser.role,
+        user: { id: verifiedUser.id, name: verifiedUser.name || "" },
+        token,
+      });
       return true;
-    } catch (error) {
+    } catch {
       storage.removeToken();
       clearAuth();
       return false;
     }
-  }, [clearAuth]);
+  }, [clearAuth, setAuth]);
 
   return {
     isAuthenticated,

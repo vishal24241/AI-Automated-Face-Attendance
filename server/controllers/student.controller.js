@@ -1,6 +1,19 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import Student from '../models/Student.js';
+import { query } from '../utils/db.js';
+
+export const getProfile = async (req, res) => {
+  try {
+    if (req.user.role !== 'student') return res.status(403).json({ message: 'Student access required' });
+    const rows = await query('select name,photo from public.students where id=$1 limit 1', [req.user.id]);
+    if (!rows.length) return res.status(404).json({ message: 'Student not found' });
+    res.json({ name: rows[0].name, photo: typeof rows[0].photo === 'string' ? rows[0].photo : '' });
+  } catch (error) {
+    console.error('Failed to load student profile:', error);
+    res.status(500).json({ message: 'Failed to load student profile' });
+  }
+};
 
 export const login = async (req, res) => {
   try {

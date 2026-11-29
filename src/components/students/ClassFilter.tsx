@@ -1,5 +1,5 @@
 import React from "react";
-import { GraduationCap, Users } from "lucide-react";
+import { GraduationCap, Users, type LucideIcon } from "lucide-react";
 
 interface ClassFilterProps {
   classes: Array<{ class: string; sections: string[] }>;
@@ -14,7 +14,7 @@ const SelectWrapper = ({
   icon: Icon,
 }: {
   children: React.ReactNode;
-  icon: any;
+  icon: LucideIcon;
 }) => (
   <div className="relative">
     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

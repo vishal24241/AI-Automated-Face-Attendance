@@ -12,15 +12,20 @@ export const authService = {
 
   verifyToken: async (token: string) => {
     try {
-      await api.post('/auth/verify-token', { token });
-      return true;
-    } catch (error) {
+      const response = await api.post('/auth/verify-token', { token });
+      return response.data.user as { id: string; name: string; role: 'student' | 'teacher' };
+    } catch {
       throw new Error('Invalid token');
     }
   },
 
   refreshToken: async () => {
-    const response = await api.post('/auth/refresh-token');
+    const currentToken = storage.getToken();
+    if (!currentToken) {
+      throw new Error('No authentication token is available');
+    }
+
+    const response = await api.post('/auth/refresh-token', { token: currentToken });
     const { token } = response.data;
     storage.setToken(token);
     return token;

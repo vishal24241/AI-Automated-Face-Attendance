@@ -1,5 +1,6 @@
 import React from "react";
 import { Student } from "../../types/studentMsg";
+import ProtectedStudentPhoto from "../common/ProtectedStudentPhoto";
 
 interface StudentCardProps {
   student: Student;
@@ -12,8 +13,9 @@ const StudentCard: React.FC<StudentCardProps> = ({ student, onClick }) => {
       className="flex items-center p-4 bg-white rounded-lg shadow-md cursor-pointer hover:shadow-lg transition-shadow duration-200"
       onClick={onClick}
     >
-      <img
-        src={`/${student.photo}`}
+      <ProtectedStudentPhoto
+        studentId={student.id}
+        role="teacher"
         alt={student.name}
         className="h-12 w-12 rounded-full object-cover"
       />

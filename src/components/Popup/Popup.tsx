@@ -1,4 +1,5 @@
 import React from "react";
+import ProtectedStudentPhoto from "../common/ProtectedStudentPhoto";
 
 interface PopupProps {
   student: {
@@ -19,8 +20,9 @@ const Popup: React.FC<PopupProps> = ({ student, onAdd, onClose }) => {
       <div className="bg-white rounded-lg shadow p-6 w-1/3">
         <h2 className="text-2xl font-bold mb-4">Student Already Exists</h2>
         <div className="flex items-center mb-4">
-          <img
-            src={`/${student.photo}`}
+          <ProtectedStudentPhoto
+            studentId={student.id}
+            role="teacher"
             alt={student.name}
             className="h-12 w-12 rounded-full object-cover"
           />

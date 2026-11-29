@@ -15,15 +15,10 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({
 }) => {
   const [selectedDate, setSelectedDate] = useState<string>("");
 
-  const getLast10Days = () => {
-    const dates = [];
-    for (let i = 0; i < 10; i++) {
-      const date = new Date();
-      date.setDate(date.getDate() - i);
-      dates.push(date.toISOString().split("T")[0]);
-    }
-    return dates;
-  };
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Select Date">
@@ -32,18 +27,14 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Calendar className="h-5 w-5 text-gray-400" />
           </div>
-          <select
+          <input
+            type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
+            max={today}
+            aria-label="Attendance report date"
             className="pl-10 pr-4 py-2 w-full appearance-none rounded-lg border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-          >
-            <option value="">Select a date</option>
-            {getLast10Days().map((date) => (
-              <option key={date} value={date}>
-                {new Date(date).toLocaleDateString()}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         <div className="mt-4 flex justify-end space-x-2">

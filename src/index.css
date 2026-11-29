@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -155,3 +155,642 @@
 .bg-blue-500 {
   background-color: #3b82f6;
 }
+
+/* =========================
+   LIGHT / DARK THEME
+   ========================= */
+
+html[data-theme="dark"] {
+  background: #111827;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: #111827;
+  color: #e5e7eb;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: #1f2937;
+}
+
+html[data-theme="dark"] .bg-gray-50 {
+  background-color: #111827;
+}
+
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #374151;
+}
+
+html[data-theme="dark"] .text-gray-700 {
+  color: #d1d5db;
+}
+
+html[data-theme="dark"] .text-gray-600 {
+  color: #d1d5db;
+}
+
+html[data-theme="dark"] .text-gray-900 {
+  color: #f9fafb;
+}
+
+html[data-theme="dark"] .text-gray-500 {
+  color: #9ca3af;
+}
+
+html[data-theme="dark"] .border-gray-200 {
+  border-color: #374151;
+}
+
+html[data-theme="dark"] .border-gray-300 {
+  border-color: #4b5563;
+}
+
+html[data-theme="dark"] nav {
+  background-color: #1f2937;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #1f2937;
+  color: #f9fafb;
+  border-color: #4b5563;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #9ca3af;
+}
+
+/* =========================
+   LIGHT / DARK THEME
+   ========================= */
+
+html[data-theme="dark"] {
+  background: #111827;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+  background-color: #111827;
+  color: #f9fafb;
+}
+
+/* White backgrounds */
+html[data-theme="dark"] .bg-white {
+  background-color: #1f2937 !important;
+}
+
+html[data-theme="dark"] .bg-gray-50 {
+  background-color: #111827 !important;
+}
+
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #374151 !important;
+}
+
+/* Text */
+html[data-theme="dark"] .text-gray-900 {
+  color: #f9fafb !important;
+}
+
+html[data-theme="dark"] .text-gray-700 {
+  color: #e5e7eb !important;
+}
+
+html[data-theme="dark"] .text-gray-600 {
+  color: #d1d5db !important;
+}
+
+html[data-theme="dark"] .text-gray-500 {
+  color: #9ca3af !important;
+}
+
+/* Borders */
+html[data-theme="dark"] .border-gray-200 {
+  border-color: #374151 !important;
+}
+
+html[data-theme="dark"] .border-gray-300 {
+  border-color: #4b5563 !important;
+}
+
+/* Navbar */
+html[data-theme="dark"] nav {
+  background-color: #1f2937 !important;
+  color: #f9fafb;
+}
+
+/* Inputs */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #1f2937 !important;
+  color: #f9fafb !important;
+  border-color: #4b5563 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #9ca3af !important;
+}
+
+/* Tables */
+html[data-theme="dark"] table {
+  color: #f9fafb;
+}
+
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  border-color: #374151 !important;
+}
+
+html[data-theme="dark"] tr {
+  border-color: #374151 !important;
+}
+
+/* Cards */
+html[data-theme="dark"] .rounded-lg,
+html[data-theme="dark"] .rounded-xl {
+  border-color: #374151;
+}
+
+/* Buttons / hover */
+html[data-theme="dark"] button:hover {
+  background-color: #374151;
+}
+
+/* Landing page */
+html[data-theme="dark"] .entry-page {
+  background-color: #111827 !important;
+  color: #f9fafb !important;
+}
+
+html[data-theme="dark"] .entry-shell {
+  background-color: transparent !important;
+  color: #f9fafb !important;
+}
+
+html[data-theme="dark"] .entry-header,
+html[data-theme="dark"] .entry-footer,
+html[data-theme="dark"] .entry-card,
+html[data-theme="dark"] .entry-panel {
+  color: #f9fafb;
+}
+
+/* Theme toggle container */
+html[data-theme="dark"] .fixed.top-5.right-5 {
+  background-color: #1f2937 !important;
+}
+
+/* =========================
+   GLOBAL DARK MODE OVERRIDES
+   ========================= */
+
+html[data-theme="dark"] body {
+  background-color: #111827 !important;
+  color: #f9fafb !important;
+}
+
+/* Main application containers */
+html[data-theme="dark"] main,
+html[data-theme="dark"] section,
+html[data-theme="dark"] article {
+  color: #f9fafb;
+}
+
+/* All common white cards */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] [class*="bg-white"] {
+  background-color: #1f2937 !important;
+}
+
+/* Common light backgrounds */
+html[data-theme="dark"] .bg-gray-50,
+html[data-theme="dark"] [class*="bg-gray-50"] {
+  background-color: #111827 !important;
+}
+
+html[data-theme="dark"] .bg-gray-100,
+html[data-theme="dark"] [class*="bg-gray-100"] {
+  background-color: #374151 !important;
+}
+
+/* Text */
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] [class*="text-gray-900"] {
+  color: #f9fafb !important;
+}
+
+html[data-theme="dark"] .text-gray-700,
+html[data-theme="dark"] [class*="text-gray-700"] {
+  color: #e5e7eb !important;
+}
+
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] [class*="text-gray-600"] {
+  color: #d1d5db !important;
+}
+
+html[data-theme="dark"] .text-gray-500,
+html[data-theme="dark"] [class*="text-gray-500"] {
+  color: #9ca3af !important;
+}
+
+/* Borders */
+html[data-theme="dark"] [class*="border-gray-200"] {
+  border-color: #374151 !important;
+}
+
+html[data-theme="dark"] [class*="border-gray-300"] {
+  border-color: #4b5563 !important;
+}
+
+/* Inputs */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #1f2937 !important;
+  color: #f9fafb !important;
+  border-color: #4b5563 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #9ca3af !important;
+}
+
+/* Student chat */
+html[data-theme="dark"] .border-b {
+  border-color: #374151 !important;
+}
+
+/* Navigation */
+html[data-theme="dark"] nav {
+  background-color: #1f2937 !important;
+  color: #f9fafb !important;
+}
+
+/* Links */
+html[data-theme="dark"] a {
+  color: inherit;
+}
+
+/* Tables */
+html[data-theme="dark"] table {
+  color: #f9fafb;
+}
+
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  border-color: #374151 !important;
+}
+
+/* Student dashboard / statistics / chat page background */
+html[data-theme="dark"] .min-h-screen {
+  background-color: #111827 !important;
+}
+
+/* Login forms/cards */
+html[data-theme="dark"] form {
+  color: #f9fafb;
+}
+
+html[data-theme="dark"] label {
+  color: #e5e7eb !important;
+}
+
+/* Dark hover */
+html[data-theme="dark"] .hover\:bg-gray-100:hover {
+  background-color: #374151 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-gray-200:hover {
+  background-color: #4b5563 !important;
+}
+
+/* =========================================================
+   STUDENT LOGIN - GLOBAL THEME FIX
+   ========================================================= */
+
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br {
+  background: #0f172a !important;
+}
+
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br > div {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+/* Student login card */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br .bg-white {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+/* Student login headings */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br h1,
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br h2,
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br h3 {
+  color: #f8fafc !important;
+}
+
+/* Student login paragraphs */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br p {
+  color: #cbd5e1 !important;
+}
+
+/* Labels */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br label {
+  color: #e2e8f0 !important;
+}
+
+/* Inputs */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br input {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br input::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Links */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br a {
+  color: #a5b4fc !important;
+}
+
+/* Buttons */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br button {
+  color: #ffffff;
+}
+
+/* Student portal decorative text */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br .text-gray-900 {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br .text-gray-700 {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br .text-gray-500 {
+  color: #94a3b8 !important;
+}
+
+/* Borders */
+html[data-theme="dark"] .min-h-screen.bg-gradient-to-br [class*="border"] {
+  border-color: #334155 !important;
+}
+
+/* =========================================================
+   STUDENT PORTAL DARK BACKGROUND
+   ========================================================= */
+
+html[data-theme="dark"] body {
+  background-color: #0f172a !important;
+}
+
+html[data-theme="dark"] #root {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+
+/* =========================================================
+   STUDENT LOGIN - REAL DARK THEME
+   ========================================================= */
+
+html[data-theme="dark"] .student-login-page {
+  background: #020617 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-shell {
+  background: transparent !important;
+  color: #f8fafc !important;
+}
+
+/* Header */
+html[data-theme="dark"] .student-login-header {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-brand {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-brand strong {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-brand small {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .student-login-back {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .student-login-back:hover {
+  color: #ffffff !important;
+}
+
+/* Main intro */
+html[data-theme="dark"] .student-login-content {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-intro {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-eyebrow {
+  color: #a5b4fc !important;
+}
+
+html[data-theme="dark"] #student-login-title {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] #student-login-title span {
+  color: #a5b4fc !important;
+}
+
+html[data-theme="dark"] .student-login-intro > p {
+  color: #cbd5e1 !important;
+}
+
+/* Benefits */
+html[data-theme="dark"] .student-login-benefits {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-benefits > div {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-benefits > div > span {
+  background: #1e293b !important;
+  color: #a5b4fc !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .student-login-benefits strong {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-benefits small {
+  color: #94a3b8 !important;
+}
+
+/* Security message */
+html[data-theme="dark"] .student-login-secure {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .student-login-secure svg {
+  color: #818cf8 !important;
+}
+
+/* Login card */
+html[data-theme="dark"] .student-login-card {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Card icon */
+html[data-theme="dark"] .student-login-card-icon {
+  background: #1e293b !important;
+  color: #a5b4fc !important;
+  border-color: #334155 !important;
+}
+
+/* Card heading */
+html[data-theme="dark"] .student-login-card-heading span {
+  color: #818cf8 !important;
+}
+
+html[data-theme="dark"] .student-login-card-heading h2 {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .student-login-card-heading p {
+  color: #94a3b8 !important;
+}
+
+/* Labels */
+html[data-theme="dark"] .student-login-form label {
+  color: #e2e8f0 !important;
+}
+
+/* Input wrapper */
+html[data-theme="dark"] .student-login-input-wrap {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .student-login-input-wrap:focus-within {
+  background: #1e293b !important;
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15) !important;
+}
+
+html[data-theme="dark"] .student-login-input-wrap svg {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .student-login-input-wrap input {
+  background: transparent !important;
+  color: #f8fafc !important;
+  border: none !important;
+  outline: none !important;
+}
+
+html[data-theme="dark"] .student-login-input-wrap input::placeholder {
+  color: #64748b !important;
+}
+
+/* Password help */
+html[data-theme="dark"] .student-login-password-label {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .student-login-password-label a {
+  color: #a5b4fc !important;
+}
+
+/* Password eye */
+html[data-theme="dark"] .student-login-password-toggle {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .student-login-password-toggle:hover {
+  color: #f8fafc !important;
+}
+
+/* Error */
+html[data-theme="dark"] .student-login-error {
+  background: rgba(127, 29, 29, 0.25) !important;
+  color: #fca5a5 !important;
+  border-color: #7f1d1d !important;
+}
+
+/* Sign in button */
+html[data-theme="dark"] .student-login-submit {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="dark"] .student-login-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+}
+
+/* Card footer */
+html[data-theme="dark"] .student-login-card-footer {
+  color: #64748b !important;
+  border-color: #334155 !important;
+}
+
+/* Bottom footer */
+html[data-theme="dark"] .student-login-footer {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .student-login-footer a {
+  color: #a5b4fc !important;
+}
+
+html[data-theme="dark"] .student-login-footer a:hover {
+  color: #c4b5fd !important;
+}
+
+/* =========================================================
+   FORCE ALL CHILDREN TO RESPECT DARK THEME
+   ========================================================= */
+
+html[data-theme="dark"] .student-login-page * {
+  scrollbar-color: #475569 #0f172a;
+}
+
+html[data-theme="dark"] .student-login-page input:-webkit-autofill,
+html[data-theme="dark"] .student-login-page input:-webkit-autofill:hover,
+html[data-theme="dark"] .student-login-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc !important;
+  -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+

@@ -18,7 +18,7 @@ const TeacherLogin = () => {
       setError("");
       await login(credentials, "teacher");
       const from =
-        (location.state as any)?.from?.pathname || "/teacher/dashboard";
+        (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/teacher/dashboard";
       navigate(from, { replace: true });
     } catch (err) {
       handleApiError(err, "Invalid credentials");

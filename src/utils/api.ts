@@ -28,7 +28,11 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     // If error is 401 and we haven't tried to refresh token yet
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isAuthRequest = /\/(auth\/|student\/login|teacher\/login)/.test(
+      originalRequest?.url || "",
+    );
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthRequest) {
       originalRequest._retry = true;
 
       try {

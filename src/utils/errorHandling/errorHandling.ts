@@ -1,11 +1,11 @@
 import { ApiError } from './types';
-import { notification } from '../notification';
+import { showNotification } from '../notification/notification';
 
 export const handleApiError = (error: ApiError, defaultMessage: string = 'An error occurred'): void => {
   console.error('API Error:', error);
   
   const errorMessage = error.response?.data?.message || defaultMessage;
-  notification.show(errorMessage, 'error');
+  showNotification(errorMessage, 'error');
   
   // Log error to monitoring service (if implemented)
   logError(error);

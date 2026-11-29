@@ -56,3 +56,28 @@ export const generateAttendanceReport = async (attendanceData, teacherId) => {
   await workbook.xlsx.writeFile(filepath);
   return filepath;
 };
+
+export const buildFilteredAttendanceWorkbook = async (rows, filters = {}) => {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "AI Attendance System";
+  workbook.created = new Date();
+  const worksheet = workbook.addWorksheet("Attendance");
+  worksheet.columns = [
+    { header: "Date", key: "date", width: 14 },
+    { header: "Student", key: "studentName", width: 26 },
+    { header: "Registration number", key: "registerNo", width: 20 },
+    { header: "Class", key: "className", width: 16 },
+    { header: "Section", key: "section", width: 12 },
+    { header: "Subject", key: "subject", width: 24 },
+    { header: "Status", key: "status", width: 12 },
+  ];
+  worksheet.addRow([`Attendance report: ${filters.fromDate || "all dates"} to ${filters.toDate || "all dates"}`]);
+  worksheet.mergeCells(1, 1, 1, worksheet.columns.length);
+  worksheet.getRow(1).font = { bold: true, size: 14 };
+  worksheet.addRow(worksheet.columns.map((column) => column.header));
+  worksheet.getRow(2).font = { bold: true };
+  for (const row of rows) worksheet.addRow({ ...row, status: row.present ? "Present" : "Absent" });
+  worksheet.autoFilter = { from: "A2", to: `G${Math.max(2, rows.length + 2)}` };
+  worksheet.views = [{ state: "frozen", ySplit: 2 }];
+  return Buffer.from(await workbook.xlsx.writeBuffer());
+};
